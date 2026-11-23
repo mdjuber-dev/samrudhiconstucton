@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Samrudhi website structure
+- Keep public website sections and their original visual system in reusable modules under `src/components/samrudhi`, with company content and validation rules in `src/lib`; this separates editorial presentation from the later Cloud-backed admin tools.
