@@ -112,7 +112,11 @@ const services = [
   },
 ] as const;
 
-const projectPreview: never[] = [];
+const projectPreview: Array<{
+  category: (typeof PROJECT_CATEGORIES)[number];
+  slug: string;
+  title: string;
+}> = [];
 
 function BrandMark() {
   return (
