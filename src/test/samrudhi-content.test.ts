@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { PACKAGES, SPECIFICATION_CATEGORIES } from "@/lib/samrudhi-content";
+import { HERO_SLIDE_INTERVAL_MS, PACKAGES, SPECIFICATION_CATEGORIES } from "@/lib/samrudhi-content";
 
 describe("Samrudhi package placeholders", () => {
   it("keeps the four requested package names and leaves every rate unconfirmed", () => {
@@ -22,5 +22,11 @@ describe("Samrudhi package placeholders", () => {
       "Elevation Cost",
       "Miscellaneous",
     ]);
+  });
+});
+
+describe("Samrudhi hero slideshow", () => {
+  it("advances automatically every 4.5 seconds", () => {
+    expect(HERO_SLIDE_INTERVAL_MS).toBe(4500);
   });
 });

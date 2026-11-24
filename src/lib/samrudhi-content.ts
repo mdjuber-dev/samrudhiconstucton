@@ -24,6 +24,8 @@ export const SPECIFICATION_CATEGORIES = [
 
 export type SpecificationCategory = (typeof SPECIFICATION_CATEGORIES)[number];
 
+export const HERO_SLIDE_INTERVAL_MS = 4500;
+
 export const PACKAGES = [
   {
     id: "basic",

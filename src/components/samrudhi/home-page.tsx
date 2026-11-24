@@ -1,8 +1,9 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowRight,
   Building2,
   Check,
+  ChevronLeft,
   ChevronRight,
   House,
   Layers,
@@ -34,9 +35,11 @@ import excavationImage from "@/assets/samrudhi-excavation.webp";
 import concreteImage from "@/assets/samrudhi-concrete.webp";
 import roadworkImage from "@/assets/samrudhi-roadwork.webp";
 import renovationImage from "@/assets/samrudhi-renovation.webp";
+import turnkeyImage from "@/assets/samrudhi-turnkey.webp";
 import {
   COMPANY,
   FAQS,
+  HERO_SLIDE_INTERVAL_MS,
   PACKAGES,
   PROCESS_STEPS,
   PROJECT_CATEGORIES,
@@ -56,56 +59,56 @@ const navItems = [
 const services = [
   {
     title: "Residential House Construction",
-    description: "Plan a home around the people, routines, and spaces that matter to you.",
+    description: "Explore a home-building brief shaped around your plans, plot, and priorities.",
     image: villaImage,
     imageAlt: "Contemporary stone-and-timber home surrounded by a landscaped garden",
     icon: House,
   },
   {
-    title: "Rental House Construction",
-    description: "Discuss a rental-focused home with the right layout and scope for your brief.",
-    image: apartmentImage,
-    imageAlt: "Modern apartment building with landscaped balconies",
-    icon: Building2,
-  },
-  {
-    title: "Commercial Construction",
-    description: "Explore a commercial space planned for your business requirements.",
+    title: "Commercial Building Construction",
+    description: "Discuss a construction scope for your planned commercial space.",
     image: commercialImage,
     imageAlt: "Modern glass and stone commercial building",
     icon: Building2,
   },
   {
-    title: "Complete Turnkey Construction",
-    description: "Bring planning and construction needs together in one project conversation.",
-    image: villaImage,
-    imageAlt: "Contemporary home exterior with warm timber details",
+    title: "Apartment Construction",
+    description: "Share your apartment project needs and discuss a suitable next step.",
+    image: apartmentImage,
+    imageAlt: "Modern apartment building with landscaped balconies",
+    icon: Building2,
+  },
+  {
+    title: "Turnkey Construction",
+    description: "Bring your home's planning and construction conversation together.",
+    image: turnkeyImage,
+    imageAlt: "Construction team reviewing plans outside a contemporary Indian home",
     icon: Layers,
   },
   {
-    title: "JCB and Excavation",
-    description: "Ask about plot preparation and excavation for your next project.",
+    title: "JCB & Excavation",
+    description: "Discuss excavation and earthwork needs for your project.",
     image: excavationImage,
     imageAlt: "Excavator preparing a residential plot",
     icon: Truck,
   },
   {
     title: "Ready Mix Concrete",
-    description: "Discuss ready mix concrete requirements for your construction work.",
+    description: "Talk through ready mix concrete requirements for your build.",
     image: concreteImage,
     imageAlt: "Concrete pump and mixer truck at a foundation pour",
     icon: Truck,
   },
   {
     title: "Road Construction",
-    description: "Enquire about road construction for public or private projects.",
+    description: "Explore road construction requirements for your project.",
     image: roadworkImage,
     imageAlt: "Newly paved road with roadwork equipment in the distance",
     icon: Route,
   },
   {
-    title: "Renovation and Remodeling",
-    description: "Refresh an existing space with a renovation brief shaped around you.",
+    title: "Renovation & Remodeling",
+    description: "Plan the next phase of an existing home or workspace.",
     image: renovationImage,
     imageAlt: "Bright renovated living room with natural timber finishes",
     icon: Paintbrush,
@@ -270,27 +273,93 @@ function QuoteForm() {
 }
 
 function Hero() {
+  const [activeSlide, setActiveSlide] = useState(0);
+  const heroSlides = [
+    { image: villaImage, label: "Contemporary villa" },
+    { image: apartmentImage, label: "Residential apartments" },
+    { image: commercialImage, label: "Commercial building" },
+    { image: excavationImage, label: "JCB and excavation work" },
+    { image: concreteImage, label: "Ready mix concrete" },
+    { image: roadworkImage, label: "Road construction" },
+    { image: renovationImage, label: "Modern home renovation" },
+  ] as const;
+  const currentSlide = heroSlides[activeSlide];
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      setActiveSlide((current) => (current + 1) % heroSlides.length);
+    }, HERO_SLIDE_INTERVAL_MS);
+
+    return () => window.clearInterval(intervalId);
+  }, []);
+
+  useEffect(() => {
+    const nextSlide = new window.Image();
+    nextSlide.src = heroSlides[(activeSlide + 1) % heroSlides.length].image;
+  }, [activeSlide]);
+
+  function showPreviousSlide() {
+    setActiveSlide((current) => (current - 1 + heroSlides.length) % heroSlides.length);
+  }
+
+  function showNextSlide() {
+    setActiveSlide((current) => (current + 1) % heroSlides.length);
+  }
+
   return (
-    <section className="hero-section" id="top">
+    <section aria-label="Samrudhi Constructions image slideshow" aria-roledescription="carousel" className="hero-section" id="top">
       <div aria-hidden="true" className="hero-photo">
-        <img alt="" fetchPriority="high" src={villaImage} />
+        <img
+          alt=""
+          className="hero-slide-image"
+          decoding="async"
+          fetchPriority={activeSlide === 0 ? "high" : "auto"}
+          key={currentSlide.image}
+          src={currentSlide.image}
+        />
       </div>
       <div aria-hidden="true" className="hero-wash" />
       <div className="site-container hero-inner">
         <div className="hero-copy">
           <p className="section-kicker text-secondary">{COMPANY.coverage}</p>
-          <p className="mt-2 text-sm font-semibold text-primary-foreground/90 sm:text-base">{COMPANY.tagline}</p>
-          <h1 className="hero-title mt-3 text-primary-foreground">Build a home shaped around you.</h1>
+          <h1 className="hero-title mt-3 text-primary-foreground">Building Dreams, Creating Value</h1>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-primary-foreground/90 sm:text-base">
-            From your first request to final handover, let’s plan a construction journey that starts with a clear conversation.
+            From dream homes to commercial developments, Samrudhi Constructions delivers quality construction solutions across Karnataka.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-4">
             <Button asChild className="bg-secondary text-secondary-foreground hover:bg-secondary/90" size="lg">
-              <a href="#quote">Start your quotation <ArrowRight aria-hidden="true" /></a>
+              <a href="#quote">Get instant quotation <ArrowRight aria-hidden="true" /></a>
             </Button>
-            <a className="flex items-center gap-2 text-sm font-medium text-primary-foreground" href={`tel:${COMPANY.phoneInternational}`}>
-              <Phone aria-hidden="true" className="size-4 text-secondary" /> Call {COMPANY.contactName}
-            </a>
+            <Button asChild className="border-primary-foreground/60 bg-primary/30 text-primary-foreground hover:bg-primary/70 hover:text-primary-foreground" size="lg" variant="outline">
+              <a href="#services">Explore our construction <ArrowRight aria-hidden="true" /></a>
+            </Button>
+            <Button asChild className="border-primary-foreground/60 bg-primary/30 text-primary-foreground hover:bg-primary/70 hover:text-primary-foreground" size="lg" variant="outline">
+              <a href={COMPANY.whatsappUrl} rel="noreferrer" target="_blank"><MessageCircle aria-hidden="true" /> WhatsApp us</a>
+            </Button>
+          </div>
+          <div aria-label="Slideshow controls" className="mt-4 flex items-center gap-2" role="group">
+            <Button aria-label="Previous hero image" className="border-primary-foreground/60 bg-primary/30 text-primary-foreground hover:bg-primary/70 hover:text-primary-foreground" onClick={showPreviousSlide} size="icon" title="Previous image" variant="outline">
+              <ChevronLeft aria-hidden="true" />
+            </Button>
+            <div aria-label="Choose a hero image" className="flex items-center" role="group">
+              {heroSlides.map((slide, index) => (
+                <Button
+                  aria-label={`Show slide ${index + 1}: ${slide.label}`}
+                  aria-pressed={activeSlide === index}
+                  className="size-8 min-h-8 min-w-8 p-0 text-primary-foreground hover:bg-primary/50"
+                  key={slide.label}
+                  onClick={() => setActiveSlide(index)}
+                  size="icon"
+                  title={slide.label}
+                  variant="ghost"
+                >
+                  <span className={`block h-1.5 rounded-full transition-all ${activeSlide === index ? "w-5 bg-secondary" : "w-1.5 bg-primary-foreground/70"}`} />
+                </Button>
+              ))}
+            </div>
+            <Button aria-label="Next hero image" className="border-primary-foreground/60 bg-primary/30 text-primary-foreground hover:bg-primary/70 hover:text-primary-foreground" onClick={showNextSlide} size="icon" title="Next image" variant="outline">
+              <ChevronRight aria-hidden="true" />
+            </Button>
           </div>
         </div>
         <QuoteForm />
@@ -340,15 +409,15 @@ function ServicesSection() {
     <section className="bg-muted py-16 sm:py-20" id="services">
       <div className="site-container">
         <SectionIntro
-          eyebrow="Our services"
-          title="The work your project needs, all in one place."
-          text="Explore construction and infrastructure services available across Karnataka. Share your brief and start a conversation with our team."
+          eyebrow="Our Construction"
+          title="Our Construction"
+          text="Building Excellence Through Quality, Trust & Innovation."
         />
         <div className="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
           {services.map(({ description, icon: Icon, image, imageAlt, title }, index) => (
             <article className="service-card group min-w-0" key={title}>
               <div className="service-image">
-                <img alt={imageAlt} loading="lazy" src={image} />
+                <img alt={imageAlt} decoding="async" loading="lazy" src={image} />
               </div>
               <div className="relative -mt-5 ml-auto grid size-10 place-items-center border border-secondary/60 bg-background text-primary">
                 <Icon aria-hidden="true" className="size-5" />
@@ -357,9 +426,11 @@ function ServicesSection() {
                 <p className="text-xs font-semibold text-brand-gold">0{index + 1}</p>
                 <h3 className="mt-2 text-lg font-semibold leading-snug text-foreground">{title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
-                <a className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary" href="#quote">
-                  Enquire <ChevronRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-1" />
-                </a>
+                <Button asChild className="mt-4 w-full" size="sm" variant="outline">
+                  <a aria-label={`Explore more about ${title}`} href="#quote">
+                    Explore More <ChevronRight aria-hidden="true" className="transition-transform group-hover:translate-x-1" />
+                  </a>
+                </Button>
               </div>
             </article>
           ))}
