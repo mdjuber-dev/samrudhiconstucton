@@ -115,6 +115,16 @@ const services = [
   },
 ] as const;
 
+const heroSlides = [
+  { image: villaImage, label: "Contemporary villa" },
+  { image: apartmentImage, label: "Residential apartments" },
+  { image: commercialImage, label: "Commercial building" },
+  { image: excavationImage, label: "JCB and excavation work" },
+  { image: concreteImage, label: "Ready mix concrete" },
+  { image: roadworkImage, label: "Road construction" },
+  { image: renovationImage, label: "Modern home renovation" },
+] as const;
+
 const projectPreview: Array<{
   category: (typeof PROJECT_CATEGORIES)[number];
   slug: string;
@@ -274,16 +284,7 @@ function QuoteForm() {
 
 function Hero() {
   const [activeSlide, setActiveSlide] = useState(0);
-  const heroSlides = [
-    { image: villaImage, label: "Contemporary villa" },
-    { image: apartmentImage, label: "Residential apartments" },
-    { image: commercialImage, label: "Commercial building" },
-    { image: excavationImage, label: "JCB and excavation work" },
-    { image: concreteImage, label: "Ready mix concrete" },
-    { image: roadworkImage, label: "Road construction" },
-    { image: renovationImage, label: "Modern home renovation" },
-  ] as const;
-  const currentSlide = heroSlides[activeSlide];
+  const currentSlide = heroSlides[activeSlide] ?? heroSlides[0];
 
   useEffect(() => {
     const intervalId = window.setInterval(() => {
@@ -294,8 +295,11 @@ function Hero() {
   }, []);
 
   useEffect(() => {
+    const nextImage = heroSlides[(activeSlide + 1) % heroSlides.length];
+    if (!nextImage) return;
+
     const nextSlide = new window.Image();
-    nextSlide.src = heroSlides[(activeSlide + 1) % heroSlides.length].image;
+    nextSlide.src = nextImage.image;
   }, [activeSlide]);
 
   function showPreviousSlide() {
