@@ -1,25 +1,28 @@
-# Samrudhi Constructions website
+# Samrudhi Constructions website upgrade
 
-## Experience
-- Build the homepage in the requested sequence, following the reference’s compact sticky navigation, architectural photo-led first screen, visible quotation form, image-led service cards, dense package comparisons, and clean long-page rhythm.
-- Use original Samrudhi branding in navy, gold, and white, with professionally selected architectural imagery; do not reuse BuildX logos, copy, or images.
-- Add the eight requested services, six process steps, company introduction, consultation call-to-action, FAQs, footer, click-to-call, WhatsApp link, sticky mobile navigation, and mobile enquiry shortcut.
-- Include four comparison packages (Basic, Premium, Elite, Luxury) with all 11 expandable specification groups. Show rates and technical details as “To be confirmed” until Samrudhi provides them; do not reuse the reference’s rates or material claims.
-- Keep customer stories and project listings empty until genuine company content is supplied. Provide category filters and individual project detail pages for projects later entered by an administrator; use no invented reviews, projects, partner marks, or statistics.
-- Make quotation forms responsive, validated, and clear about loading, success, and failure.
+## Public website
+- Preserve and improve the current branded homepage, maintaining its working mobile navigation, seven-image hero slideshow, direct contact links, package accordions, and verified-content safeguards.
+- Complete the requested homepage sequence with premium responsive sections for services, packages, company strengths, genuine projects, process, calculator, gallery, machinery, testimonials, FAQs, free site visits, contact coverage, and footer.
+- Add dedicated SEO-ready pages for the ten requested services and individual project pages only when genuine company projects exist. Do not create unconfirmed city pages or claim equipment ownership.
+- Keep four editable package shells and eleven expandable specification categories. Rates, materials, project details, reviews, credentials, addresses, social links, and statistics remain absent or explicitly unconfirmed until supplied.
+- Add an accessible cost calculator that produces estimates only from company-confirmed rates; until rates exist, clearly explain that an estimate cannot yet be calculated and offer a quotation enquiry.
+- Improve enquiry experience with validated responsive forms, clear submission states, contextual WhatsApp and call links, and mobile-safe quick contact.
+- Use only original Samrudhi branding and licensed/original architectural images; use the official logo once the user supplies it.
 
 ## Persistence and administration
-- Use Lovable Cloud for persistent PostgreSQL data, authentication, and project-image storage; there is no existing database connection to preserve.
-- Store quotation requests, package prices/specifications, projects and images, testimonials, FAQs, and administrator roles. Add the four named package shells and 11 specification categories with unconfirmed values.
-- Protect customer enquiries and all editing actions with authenticated administrator checks and database row-level permissions. Keep roles separate from profile data; the user skipped profile storage, so use sign-in accounts only.
-- Build a secure administrator sign-in and dashboard for managing enquiries, packages, specs, projects/images, testimonials, and FAQs. Hold first-admin provisioning until the user answers the open email question.
-- Validate public form data on the server and persist it. Do not add owner email delivery unless a verified sending domain is available and configured.
+- Enable Lovable Cloud before implementing persistent submissions, storage, authentication, or admin operations.
+- Store enquiries and manage packages/rates/specifications, genuine projects/images, testimonials, FAQs, services, and machinery content through protected admin workflows.
+- Keep customer information private, validate public submissions server-side, use role checks backed by a separate administrator-role table, and do not provide fake sign-in credentials.
+- Defer initial administrator provisioning until the user provides the chosen email. Do not claim database persistence until an enquiry has been verified in the live flow.
+
+## SEO, accessibility, and performance
+- Give every content page unique title, description, Open Graph and Twitter metadata; add semantic structure, descriptive image text, robots.txt, and a sitemap without thin or invented location pages.
+- Preserve keyboard access, visible focus, reduced-motion support, readable contrast, lazy loading below the hero, and stable image dimensions.
 
 ## Validation
-- Check the live desktop and mobile layouts, package expansion and comparison, category filtering, enquiry validation/submission, project detail routes, admin access rules, and empty-content states.
-- Run relevant existing tests, add focused tests for concrete validation and package-content boundaries, inspect the current build log, and verify a stored enquiry before claiming persistence is working.
-- Give each content route its own specific SEO title, description, Open Graph title/description/type, and Twitter card metadata.
+- Test desktop and mobile navigation, slideshow timing/controls, service links, package comparisons/accordions, calculator states, enquiry validation/submission, genuine-content empty states, SEO metadata, and protected admin access.
+- Run relevant tests and inspect current preview diagnostics; leave any feature blocked by missing company information clearly identified.
 
 ## Technical details
-- Keep the app on TanStack Start and Tailwind v4. Use Cloud-managed database migrations, explicit grants and row-level policies; use validated server functions for writes and authenticated, role-checked calls for private admin data.
-- Use an admin-role table rather than profile fields; do not expose customer contact information publicly. Keep project images in Cloud storage with administrator-only upload permissions.
+- Keep TanStack Start, Tailwind v4, and public Samrudhi presentation/content modules under `src/components/samrudhi` and `src/lib`.
+- Use Lovable-managed Cloud schema tooling rather than hand-editing generated database migrations. Keep private data behind authenticated, role-checked access and store administrator roles separately from user profile data.

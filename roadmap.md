@@ -1,6 +1,7 @@
 # Roadmap
 
-- [ ] Build the original responsive Samrudhi public website and all requested content sections.
-- [ ] Add validated quotation persistence, package/specification data, project content, FAQs, testimonials, and image storage in Lovable Cloud.
-- [ ] Build secure administrator sign-in and CRUD dashboard; first-admin provisioning waits for the user's email choice.
-- [ ] Verify the public enquiry flow, mobile layout, package details, admin access boundaries, SEO metadata, and build status.- [ ] Add an auto-advancing, manually controllable hero slideshow and the requested eight-card Our Construction section.
+- [ ] Complete the responsive public website, preserving current working features and adding the expanded homepage, service pages, calculator, and contact experiences.
+- [ ] Enable Lovable Cloud, then implement validated enquiry persistence and protected editable business content.
+- [ ] Build the administrator sign-in and management dashboard; first-admin provisioning waits for the user's email choice.
+- [ ] Verify slideshow and navigation behavior, mobile layouts, public forms, package/calculator states, SEO metadata, security boundaries, tests, and preview status.
+- [ ] Replace the temporary house mark when the official company logo is supplied; keep prices, specifications, project records, testimonials, and claims unconfirmed until Samrudhi approves them.
