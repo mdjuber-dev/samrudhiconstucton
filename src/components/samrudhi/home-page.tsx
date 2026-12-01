@@ -1,26 +1,22 @@
 import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowRight,
-  Building2,
   Check,
   ChevronLeft,
   ChevronRight,
   House,
   Layers,
   MapPin,
-  Menu,
   MessageCircle,
-  Paintbrush,
   Phone,
-  Route,
   Ruler,
-  Truck,
-  X,
 } from "lucide-react";
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ContactShortcuts, SiteFooter, SiteHeader } from "@/components/samrudhi/site-shell";
+import { ServiceCardGrid } from "@/components/samrudhi/service-cards";
 import {
   Select,
   SelectContent,
@@ -33,9 +29,8 @@ import apartmentImage from "@/assets/samrudhi-apartments.webp";
 import commercialImage from "@/assets/samrudhi-commercial.webp";
 import excavationImage from "@/assets/samrudhi-excavation.webp";
 import concreteImage from "@/assets/samrudhi-concrete.webp";
-import roadworkImage from "@/assets/samrudhi-roadwork.webp";
+import layoutImage from "@/assets/samrudhi-layout-development.jpg";
 import renovationImage from "@/assets/samrudhi-renovation.webp";
-import turnkeyImage from "@/assets/samrudhi-turnkey.webp";
 import {
   COMPANY,
   FAQS,
@@ -47,81 +42,13 @@ import {
   type SpecificationCategory,
 } from "@/lib/samrudhi-content";
 
-const navItems = [
-  { label: "Services", href: "#services" },
-  { label: "Packages", href: "#packages" },
-  { label: "Projects", href: "#projects" },
-  { label: "Process", href: "#process" },
-  { label: "About", href: "#about" },
-  { label: "FAQs", href: "#faqs" },
-];
-
-const services = [
-  {
-    title: "Residential House Construction",
-    description: "Explore a home-building brief shaped around your plans, plot, and priorities.",
-    image: villaImage,
-    imageAlt: "Contemporary stone-and-timber home surrounded by a landscaped garden",
-    icon: House,
-  },
-  {
-    title: "Commercial Building Construction",
-    description: "Discuss a construction scope for your planned commercial space.",
-    image: commercialImage,
-    imageAlt: "Modern glass and stone commercial building",
-    icon: Building2,
-  },
-  {
-    title: "Apartment Construction",
-    description: "Share your apartment project needs and discuss a suitable next step.",
-    image: apartmentImage,
-    imageAlt: "Modern apartment building with landscaped balconies",
-    icon: Building2,
-  },
-  {
-    title: "Turnkey Construction",
-    description: "Bring your home's planning and construction conversation together.",
-    image: turnkeyImage,
-    imageAlt: "Construction team reviewing plans outside a contemporary Indian home",
-    icon: Layers,
-  },
-  {
-    title: "JCB & Excavation",
-    description: "Discuss excavation and earthwork needs for your project.",
-    image: excavationImage,
-    imageAlt: "Excavator preparing a residential plot",
-    icon: Truck,
-  },
-  {
-    title: "Ready Mix Concrete",
-    description: "Talk through ready mix concrete requirements for your build.",
-    image: concreteImage,
-    imageAlt: "Concrete pump and mixer truck at a foundation pour",
-    icon: Truck,
-  },
-  {
-    title: "Road Construction",
-    description: "Explore road construction requirements for your project.",
-    image: roadworkImage,
-    imageAlt: "Newly paved road with roadwork equipment in the distance",
-    icon: Route,
-  },
-  {
-    title: "Renovation & Remodeling",
-    description: "Plan the next phase of an existing home or workspace.",
-    image: renovationImage,
-    imageAlt: "Bright renovated living room with natural timber finishes",
-    icon: Paintbrush,
-  },
-] as const;
-
 const heroSlides = [
   { image: villaImage, label: "Contemporary villa" },
   { image: apartmentImage, label: "Residential apartments" },
   { image: commercialImage, label: "Commercial building" },
   { image: excavationImage, label: "JCB and excavation work" },
   { image: concreteImage, label: "Ready mix concrete" },
-  { image: roadworkImage, label: "Road construction" },
+  { image: layoutImage, label: "Residential layout development" },
   { image: renovationImage, label: "Modern home renovation" },
 ] as const;
 
@@ -130,73 +57,6 @@ const projectPreview: Array<{
   slug: string;
   title: string;
 }> = [];
-
-function BrandMark() {
-  return (
-    <a aria-label={`${COMPANY.name} home`} className="flex min-w-0 items-center gap-3" href="#top">
-      <span className="grid size-10 shrink-0 place-items-center border border-secondary/70 bg-accent text-primary">
-        <House aria-hidden="true" className="size-5" strokeWidth={1.8} />
-      </span>
-      <span className="grid min-w-0 leading-tight">
-        <span className="truncate text-xs font-bold tracking-normal text-foreground sm:text-sm">SAMRUDHI</span>
-        <span className="truncate text-[0.625rem] font-semibold tracking-normal text-muted-foreground sm:text-xs">CONSTRUCTIONS</span>
-      </span>
-    </a>
-  );
-}
-
-function SiteHeader() {
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/95 backdrop-blur-md">
-      <div className="site-container grid h-[4.25rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 lg:flex lg:justify-between">
-        <BrandMark />
-        <nav aria-label="Main navigation" className="hidden items-center gap-6 lg:flex">
-          {navItems.map((item) => (
-            <a className="site-link text-sm font-medium text-foreground" href={item.href} key={item.href}>
-              {item.label}
-            </a>
-          ))}
-        </nav>
-        <div className="flex items-center gap-2">
-          <Button asChild className="hidden lg:inline-flex" size="default">
-            <a href="#quote">Get a quotation <ArrowRight aria-hidden="true" /></a>
-          </Button>
-          <Button
-            aria-expanded={menuOpen}
-            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="lg:hidden"
-            onClick={() => setMenuOpen((current) => !current)}
-            size="icon"
-            variant="outline"
-          >
-            {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-          </Button>
-        </div>
-      </div>
-      {menuOpen ? (
-        <nav aria-label="Mobile navigation" className="border-t border-border bg-background px-4 py-3 lg:hidden">
-          <div className="site-container grid grid-cols-2 gap-x-4 gap-y-1">
-            {navItems.map((item) => (
-              <a
-                className="site-link py-3 text-sm font-medium text-foreground"
-                href={item.href}
-                key={item.href}
-                onClick={() => setMenuOpen(false)}
-              >
-                {item.label}
-              </a>
-            ))}
-            <a className="col-span-2 mt-1 border-t border-border py-3 text-sm font-semibold text-primary" href="#quote" onClick={() => setMenuOpen(false)}>
-              Start a quotation <ArrowRight aria-hidden="true" className="ml-1 inline size-4" />
-            </a>
-          </div>
-        </nav>
-      ) : null}
-    </header>
-  );
-}
 
 function QuoteField({ children, className = "", label, name, ...props }: React.ComponentProps<typeof Input> & { label: string }) {
   return (
@@ -247,6 +107,9 @@ function QuoteForm() {
               <SelectItem value="rental">Rental house</SelectItem>
               <SelectItem value="commercial">Commercial</SelectItem>
               <SelectItem value="turnkey">Complete turnkey</SelectItem>
+              <SelectItem value="excavation">JCB &amp; excavation</SelectItem>
+              <SelectItem value="ready-mix-concrete">Ready mix concrete</SelectItem>
+              <SelectItem value="layout-development">Layout development</SelectItem>
               <SelectItem value="renovation">Renovation</SelectItem>
               <SelectItem value="other">Other service</SelectItem>
             </SelectContent>
@@ -417,28 +280,7 @@ function ServicesSection() {
           title="Our Construction"
           text="Building Excellence Through Quality, Trust & Innovation."
         />
-        <div className="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
-          {services.map(({ description, icon: Icon, image, imageAlt, title }, index) => (
-            <article className="service-card group min-w-0" key={title}>
-              <div className="service-image">
-                <img alt={imageAlt} decoding="async" loading="lazy" src={image} />
-              </div>
-              <div className="relative -mt-5 ml-auto grid size-10 place-items-center border border-secondary/60 bg-background text-primary">
-                <Icon aria-hidden="true" className="size-5" />
-              </div>
-              <div className="mt-1 border-b border-border pb-5">
-                <p className="text-xs font-semibold text-brand-gold">0{index + 1}</p>
-                <h3 className="mt-2 text-lg font-semibold leading-snug text-foreground">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
-                <Button asChild className="mt-4 w-full" size="sm" variant="outline">
-                  <a aria-label={`Explore more about ${title}`} href="#quote">
-                    Explore More <ChevronRight aria-hidden="true" className="transition-transform group-hover:translate-x-1" />
-                  </a>
-                </Button>
-              </div>
-            </article>
-          ))}
-        </div>
+        <ServiceCardGrid />
       </div>
     </section>
   );
@@ -657,7 +499,7 @@ function AboutSection() {
           <p className="section-kicker">About Samrudhi</p>
           <h2 className="section-heading mt-3">A construction partner for your next chapter.</h2>
           <p className="mt-5 text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Samrudhi Constructions brings residential and rental house construction, commercial work, turnkey services, excavation, ready mix concrete, road construction, and renovation into one place for projects across Karnataka.
+            Samrudhi Constructions brings residential and rental house construction, commercial work, turnkey services, excavation, ready mix concrete, layout development, and renovation into one place for projects across Karnataka.
           </p>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
             Start with your project details and speak with {COMPANY.contactName} about the right next step. Package rates and material specifications will be added after company confirmation.
@@ -673,7 +515,7 @@ function AboutSection() {
 
 function WhyChooseSection() {
   const reasons = [
-    { title: "One conversation, many services", text: "Discuss home, commercial, turnkey, excavation, concrete, road, and renovation needs in one place.", icon: Layers },
+    { title: "One conversation, many services", text: "Discuss home, commercial, turnkey, excavation, concrete, layout development, and renovation needs in one place.", icon: Layers },
     { title: "Your details shape the discussion", text: "Location, plot size, building type, floors, and budget help frame your first project conversation.", icon: Ruler },
     { title: "A process you can follow", text: "See the six steps from raising a request through final handover before you begin.", icon: Check },
     { title: "Across Karnataka", text: "Share your project location so the team can respond with relevant next steps.", icon: MapPin },
@@ -744,81 +586,6 @@ function FaqSection() {
         </Accordion>
       </div>
     </section>
-  );
-}
-
-function SiteFooter() {
-  return (
-    <footer className="bg-primary pb-24 pt-12 text-primary-foreground lg:pb-0" id="contact">
-      <div className="site-container grid gap-9 pb-9 sm:grid-cols-2 lg:grid-cols-[1.35fr_0.7fr_0.95fr]">
-        <div>
-          <div className="flex items-center gap-3">
-            <span className="grid size-10 shrink-0 place-items-center border border-secondary/70 bg-primary-foreground text-primary">
-              <House aria-hidden="true" className="size-5" />
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-bold">SAMRUDHI CONSTRUCTIONS</p>
-              <p className="mt-0.5 text-xs text-primary-foreground/70">{COMPANY.tagline}</p>
-            </div>
-          </div>
-          <p className="mt-5 max-w-sm text-sm leading-relaxed text-primary-foreground/75">
-            Residential, commercial, turnkey, and infrastructure services across Karnataka.
-          </p>
-        </div>
-        <div>
-          <h2 className="text-sm font-semibold text-primary-foreground">Explore</h2>
-          <ul className="mt-3 grid gap-2.5 text-sm text-primary-foreground/75">
-            {navItems.map((item) => <li key={item.href}><a className="site-link" href={item.href}>{item.label}</a></li>)}
-          </ul>
-        </div>
-        <div>
-          <h2 className="text-sm font-semibold text-primary-foreground">Contact</h2>
-          <p className="mt-3 text-sm text-primary-foreground/75">{COMPANY.contactName}</p>
-          <a className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-primary-foreground" href={`tel:${COMPANY.phoneInternational}`}>
-            <Phone aria-hidden="true" className="size-4 text-secondary" /> {COMPANY.phone}
-          </a>
-          <p className="mt-3 flex items-center gap-2 text-sm text-primary-foreground/75">
-            <MapPin aria-hidden="true" className="size-4 text-secondary" /> {COMPANY.coverage}
-          </p>
-          <Button asChild className="mt-4 bg-secondary text-secondary-foreground hover:bg-secondary/90" size="sm">
-            <a href={COMPANY.whatsappUrl} rel="noreferrer" target="_blank">
-              <MessageCircle aria-hidden="true" /> WhatsApp us
-            </a>
-          </Button>
-        </div>
-      </div>
-      <div className="border-t border-primary-foreground/15">
-        <div className="site-container flex flex-col gap-2 py-4 text-xs text-primary-foreground/65 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} Samrudhi Constructions.</p>
-          <p>Building Dreams • Creating Value</p>
-        </div>
-      </div>
-    </footer>
-  );
-}
-
-function ContactShortcuts() {
-  return (
-    <>
-      <a
-        aria-label="Chat with Samrudhi Constructions on WhatsApp"
-        className="fixed bottom-24 right-4 z-30 grid size-12 place-items-center border border-secondary bg-background text-primary shadow-elegant transition-transform hover:scale-105 lg:bottom-6 lg:right-6"
-        href={COMPANY.whatsappUrl}
-        rel="noreferrer"
-        target="_blank"
-        title="Chat on WhatsApp"
-      >
-        <MessageCircle aria-hidden="true" className="size-5" />
-      </a>
-      <nav aria-label="Quick contact" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-border bg-background p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden">
-        <Button asChild size="sm" variant="outline">
-          <a href={`tel:${COMPANY.phoneInternational}`}><Phone aria-hidden="true" /> Call</a>
-        </Button>
-        <Button asChild size="sm">
-          <a href="#quote"><Ruler aria-hidden="true" /> Get a quote</a>
-        </Button>
-      </nav>
-    </>
   );
 }
 
