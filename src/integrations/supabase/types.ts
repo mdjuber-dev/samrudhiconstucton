@@ -14,16 +14,109 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      quotation_enquiries: {
+        Row: {
+          construction_type: string
+          created_at: string
+          email: string
+          estimated_budget: number | null
+          floors: string
+          id: string
+          location: string
+          name: string
+          phone: string
+          plot_size: string
+          reference_code: string
+          status: Database["public"]["Enums"]["enquiry_status"]
+          submission_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          construction_type: string
+          created_at?: string
+          email: string
+          estimated_budget?: number | null
+          floors: string
+          id?: string
+          location: string
+          name: string
+          phone: string
+          plot_size: string
+          reference_code: string
+          status?: Database["public"]["Enums"]["enquiry_status"]
+          submission_key: string
+        }
+        Update: {
+          construction_type?: string
+          created_at?: string
+          email?: string
+          estimated_budget?: number | null
+          floors?: string
+          id?: string
+          location?: string
+          name?: string
+          phone?: string
+          plot_size?: string
+          reference_code?: string
+          status?: Database["public"]["Enums"]["enquiry_status"]
+          submission_key?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      submit_quotation_enquiry: {
+        Args: {
+          p_construction_type: string
+          p_email: string
+          p_estimated_budget: number
+          p_floors: string
+          p_location: string
+          p_name: string
+          p_phone: string
+          p_plot_size: string
+          p_submission_key: string
+        }
+        Returns: string
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin"
+      enquiry_status:
+        | "New"
+        | "Contacted"
+        | "Quotation Sent"
+        | "Converted"
+        | "Closed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +243,15 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin"],
+      enquiry_status: [
+        "New",
+        "Contacted",
+        "Quotation Sent",
+        "Converted",
+        "Closed",
+      ],
+    },
   },
 } as const
