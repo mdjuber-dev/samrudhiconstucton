@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import {
+  CheckCircle2,
   ArrowRight,
   Check,
   ChevronLeft,
@@ -17,6 +19,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ContactShortcuts, SiteFooter, SiteHeader } from "@/components/samrudhi/site-shell";
 import { ServiceCardGrid } from "@/components/samrudhi/service-cards";
+import { submitQuotationEnquiry } from "@/lib/quotation.functions";
+import { quotationSubmissionSchema, type QuotationSubmission } from "@/lib/quotation-schema";
 import {
   Select,
   SelectContent,
@@ -69,15 +73,122 @@ function QuoteField({ children, className = "", label, name, ...props }: React.C
 }
 
 function QuoteForm() {
-  const [status, setStatus] = useState<"idle" | "not-connected">("idle");
+  const submitEnquiry = useServerFn(submitQuotationEnquiry);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState<
+    | { kind: "error"; message: string }
+    | { kind: "success"; referenceCode: string; whatsappHref: string }
+    | null
+  >(null);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function getSubmissionKey(values: Omit<QuotationSubmission, "submission_key" | "website">, fallbackKey: string) {
+    const fingerprintInput = JSON.stringify({
+      ...values,
+      phone: values.phone.replace(/\D/g, ""),
+      email: values.email.toLowerCase(),
+      location: values.location.toLowerCase(),
+      plot_size: values.plot_size.toLowerCase(),
+    });
+
+    try {
+      const digest = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(fingerprintInput));
+      const fingerprint = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+      const pending = window.sessionStorage.getItem("samrudhi.pending-quotation");
+      if (pending) {
+        const storedValue: unknown = JSON.parse(pending);
+        if (typeof storedValue === "object" && storedValue !== null) {
+          const stored = storedValue as Record<string, unknown>;
+          if (
+            stored["fingerprint"] === fingerprint &&
+            typeof stored["submissionKey"] === "string" &&
+            /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(stored["submissionKey"])
+          ) {
+            return stored["submissionKey"];
+          }
+        }
+      }
+
+      const submissionKey = window.crypto.randomUUID();
+      window.sessionStorage.setItem("samrudhi.pending-quotation", JSON.stringify({ fingerprint, submissionKey }));
+      return submissionKey;
+    } catch {
+      return fallbackKey;
+    }
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setStatus("not-connected");
+    if (isSubmitting) return;
+
+    const form = event.currentTarget;
+    const submitted = new FormData(form);
+    const budgetValue = String(submitted.get("budget") ?? "").trim();
+    const candidate = {
+      submission_key: window.crypto.randomUUID(),
+      name: String(submitted.get("name") ?? ""),
+      phone: String(submitted.get("phone") ?? ""),
+      email: String(submitted.get("email") ?? ""),
+      location: String(submitted.get("location") ?? ""),
+      plot_size: String(submitted.get("plot_size") ?? ""),
+      construction_type: String(submitted.get("construction_type") ?? ""),
+      floors: String(submitted.get("floors") ?? ""),
+      estimated_budget: budgetValue.length === 0 ? null : Number(budgetValue),
+      website: String(submitted.get("website") ?? ""),
+    };
+    const parsed = quotationSubmissionSchema.safeParse(candidate);
+    if (!parsed.success) {
+      setFeedback({ kind: "error", message: parsed.error.issues[0]?.message ?? "Please review the form and try again." });
+      return;
+    }
+
+    setFeedback(null);
+    setIsSubmitting(true);
+    const { submission_key: fallbackKey, website, ...values } = parsed.data;
+    const submissionKey = await getSubmissionKey(values, fallbackKey);
+
+    try {
+      const result = await submitEnquiry({ data: { ...values, submission_key: submissionKey, website } });
+      if (!result.ok || !result.referenceCode) {
+        setFeedback({ kind: "error", message: result.message });
+        return;
+      }
+
+      const whatsappMessage = [
+        "Hello Samrudhi Constructions, I have submitted a quotation enquiry.",
+        `Reference: ${result.referenceCode}`,
+        `Name: ${values.name}`,
+        `Contact: ${values.phone}`,
+        `Email: ${values.email}`,
+        `Location: ${values.location}`,
+        `Plot size: ${values.plot_size}`,
+        `Construction type: ${values.construction_type}`,
+        `Floors: ${values.floors}`,
+        `Estimated budget: ${values.estimated_budget === null ? "Not provided" : `₹${values.estimated_budget.toLocaleString("en-IN")}`}`,
+      ].join("\n");
+
+      try {
+        window.sessionStorage.removeItem("samrudhi.pending-quotation");
+      } catch {
+        // The saved enquiry remains confirmed even if this browser cannot clear its retry key.
+      }
+      form.reset();
+      setFeedback({
+        kind: "success",
+        referenceCode: result.referenceCode,
+        whatsappHref: `${COMPANY.whatsappUrl}?text=${encodeURIComponent(whatsappMessage)}`,
+      });
+    } catch {
+      setFeedback({
+        kind: "error",
+        message: "We couldn’t save your enquiry just yet. Please try again; your details are still in this form.",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
-    <form className="hero-quote rounded-lg p-4 sm:p-5" id="quote" onSubmit={handleSubmit}>
+    <form aria-busy={isSubmitting} className="hero-quote relative rounded-lg p-4 sm:p-5" id="quote" onSubmit={handleSubmit}>
       <div className="mb-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="section-kicker">Your project starts here</p>
@@ -133,13 +244,31 @@ function QuoteForm() {
         </label>
         <QuoteField label="Estimated budget (₹)" max="1000000000" min="0" name="budget" placeholder="Optional" step="1000" type="number" />
       </div>
-      <Button className="mt-4 w-full" size="lg" type="submit">
-        Get instant quotation <ArrowRight aria-hidden="true" />
+      <div aria-hidden="true" className="pointer-events-none absolute -left-[10000px] top-auto h-px w-px overflow-hidden">
+        <label htmlFor="quotation-website">Leave this field empty</label>
+        <Input autoComplete="off" id="quotation-website" name="website" tabIndex={-1} type="text" />
+      </div>
+      <Button className="mt-4 w-full" disabled={isSubmitting} size="lg" type="submit">
+        {isSubmitting ? "Submitting your enquiry…" : "Get instant quotation"}
+        {isSubmitting ? null : <ArrowRight aria-hidden="true" />}
       </Button>
-      {status === "not-connected" ? (
-        <p className="mt-3 text-xs leading-relaxed text-destructive" role="status">
-          Online enquiries are being connected. Please call or WhatsApp {COMPANY.contactName} at {COMPANY.phone} for now.
+      {feedback?.kind === "error" ? (
+        <p className="mt-3 border border-destructive/30 bg-destructive/5 p-3 text-xs leading-relaxed text-destructive" role="alert">
+          {feedback.message}
         </p>
+      ) : null}
+      {feedback?.kind === "success" ? (
+        <div className="mt-3 border border-primary/20 bg-accent p-3" role="status">
+          <p className="flex items-start gap-2 text-sm font-semibold text-primary">
+            <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+            Your enquiry has been saved. Reference: {feedback.referenceCode}
+          </p>
+          <Button asChild className="mt-3 w-full" size="sm" variant="outline">
+            <a href={feedback.whatsappHref} rel="noreferrer" target="_blank">
+              <MessageCircle aria-hidden="true" /> Follow up on WhatsApp
+            </a>
+          </Button>
+        </div>
       ) : null}
     </form>
   );

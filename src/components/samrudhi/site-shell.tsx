@@ -116,6 +116,7 @@ export function SiteFooter() {
             {navigationItems.map((item) => (
               <li key={item.label}><a className="site-link" href={navigationHref(item, pathname)}>{item.label}</a></li>
             ))}
+            <li><a className="site-link" href="/auth">Admin sign-in</a></li>
           </ul>
         </div>
         <div>

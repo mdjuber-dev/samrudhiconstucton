@@ -6,6 +6,7 @@ import {
   Map,
   MessageCircle,
   Paintbrush,
+  Phone,
   Truck,
   type LucideIcon,
 } from "lucide-react";
@@ -64,14 +65,15 @@ const serviceVisuals: Record<ServiceSlug, { image: string; imageAlt: string; ico
   },
 };
 
-const layoutWhatsApp = `${COMPANY.whatsappUrl}?text=${encodeURIComponent("Hello Samrudhi Constructions, I would like to enquire about Layout Development.")}`;
+function serviceWhatsAppUrl(title: string) {
+  return `${COMPANY.whatsappUrl}?text=${encodeURIComponent(`Hello Samrudhi Constructions, I would like to enquire about ${title}.`)}`;
+}
 
 export function ServiceCardGrid() {
   return (
     <div className="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
       {SERVICE_CATALOG.map((service, index) => {
         const visual = serviceVisuals[service.slug];
-        const isLayoutDevelopment = service.slug === "layout-development";
         const Icon = visual.icon;
 
         return (
@@ -87,22 +89,20 @@ export function ServiceCardGrid() {
               <h3 className="mt-2 text-lg font-semibold leading-snug text-foreground">{service.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{service.description}</p>
               <Button asChild className="mt-4 w-full" size="sm" variant="outline">
-                <a aria-label={`Explore more about ${service.title}`} href={isLayoutDevelopment ? "/services/layout-development" : "/#quote"}>
+                <a aria-label={`Explore more about ${service.title}`} href={`/services/${service.slug}`}>
                   Explore More <ArrowRight aria-hidden="true" className="transition-transform group-hover:translate-x-1" />
                 </a>
               </Button>
-              {isLayoutDevelopment ? (
-                <>
-                  <Button asChild className="mt-2 w-full" size="sm">
-                    <a href="/services/layout-development#enquiry">Get Free Quote <ArrowRight aria-hidden="true" /></a>
-                  </Button>
-                  <Button asChild className="mt-2 w-full" size="sm" variant="outline">
-                    <a href={layoutWhatsApp} rel="noreferrer" target="_blank">
-                      <MessageCircle aria-hidden="true" /> WhatsApp Enquiry
-                    </a>
-                  </Button>
-                </>
-              ) : null}
+              <Button asChild className="mt-2 w-full" size="sm" variant="outline">
+                <a href={serviceWhatsAppUrl(service.title)} rel="noreferrer" target="_blank">
+                  <MessageCircle aria-hidden="true" /> WhatsApp Enquiry
+                </a>
+              </Button>
+              <Button asChild className="mt-2 w-full" size="sm" variant="outline">
+                <a href={`tel:${COMPANY.phoneInternational}`}>
+                  <Phone aria-hidden="true" /> Call Samrudhi
+                </a>
+              </Button>
             </div>
           </article>
         );

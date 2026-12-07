@@ -31,3 +31,4 @@ use the editor.
 
 ## Samrudhi website structure
 - Keep public website sections and their original visual system in reusable modules under `src/components/samrudhi`, with company content and validation rules in `src/lib`; this separates editorial presentation from the later Cloud-backed admin tools.
+- Persist quotation submissions through validated TanStack Start server functions and database-owned RPCs; keep administrator reads and status changes behind authenticated server functions that check the separate role table.
