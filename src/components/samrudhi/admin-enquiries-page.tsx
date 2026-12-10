@@ -13,7 +13,21 @@ import { ENQUIRY_STATUS_VALUES, enquiryStatusSchema } from "@/lib/quotation-sche
 import { COMPANY } from "@/lib/samrudhi-content";
 import type { Tables } from "@/integrations/supabase/types";
 
-type Enquiry = Tables<"quotation_enquiries">;
+type Enquiry = Pick<
+  Tables<"quotation_enquiries">,
+  | "id"
+  | "reference_code"
+  | "name"
+  | "phone"
+  | "email"
+  | "location"
+  | "plot_size"
+  | "construction_type"
+  | "floors"
+  | "estimated_budget"
+  | "status"
+  | "created_at"
+>;
 
 const dateFormatter = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" });
 const budgetFormatter = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });

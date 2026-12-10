@@ -149,7 +149,7 @@ function QuoteForm() {
     try {
       const result = await submitEnquiry({ data: { ...values, submission_key: submissionKey, website } });
       if (!result.ok || !result.referenceCode) {
-        setFeedback({ kind: "error", message: result.message });
+        setFeedback({ kind: "error", message: result.message ?? "We couldn’t save your enquiry just yet. Please try again." });
         return;
       }
 
